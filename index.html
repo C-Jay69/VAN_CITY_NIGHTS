@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VanCityNights - Your guide to Vancouver's best bars, clubs, and casinos. Survive YVR Nights Without Regrets.">
+    <meta name="keywords" content="Vancouver bars tonight, Vancouver nightlife, Lower Mainland clubs, Vancouver casinos, Gastown bars">
+    <title>VanCityNights | Survive YVR Nights Without Regrets</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Orbitron', monospace; }
+        
+        /* Neon glow effects */
+        .neon-pink { text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
+        .neon-blue { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #00ffff; }
+        .neon-border { box-shadow: 0 0 10px #ff00ff, inset 0 0 10px rgba(255,0,255,0.1); }
+        .neon-border-blue { box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0,255,255,0.1); }
+        
+        /* Parallax hero */
+        .parallax-hero {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(10,10,40,0.9) 100%),
+                        url('https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1920&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+        
+        /* Card hover effects */
+        .venue-card:hover { transform: translateY(-8px); }
+        .venue-card { transition: all 0.3s ease; }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a1a; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(#ff00ff, #00ffff); border-radius: 4px; }
+        
+        /* Featured badge pulse */
+        @keyframes pulse-neon {
+            0%, 100% { box-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff; }
+            50% { box-shadow: 0 0 20px #ff00ff, 0 0 30px #ff00ff; }
+        }
+        .featured-badge { animation: pulse-neon 2s infinite; }
+        
+        /* Rain overlay effect */
+        .rain-overlay {
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 2px,
+                rgba(0,255,255,0.03) 2px,
+                rgba(0,255,255,0.03) 4px
+            );
+        }
+        
+        /* Star ratings */
+        .star-filled { color: #ffd700; }
+        .star-empty { color: #333; }
+    </style>
+</head>
+<body class="bg-[#0a0a1a] text-gray-100 min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-[#0a0a1a]/95 backdrop-blur-md border-b border-purple-900/50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="font-display text-xl md:text-2xl font-bold">
+                <span class="text-purple-400">Van</span><span class="text-cyan-400">City</span><span class="text-pink-500">Nights</span>
+            </a>
+            <div class="hidden md:flex items-center gap-6 text-sm">
+                <a href="#venues" class="hover:text-cyan-400 transition">Explore</a>
+                <a href="#submit" class="hover:text-cyan-400 transition">Spot a Gem</a>
+                <a href="#feed" class="hover:text-cyan-400 transition">Social Feed</a>
+                <button onclick="openModal('loginModal')" class="px-4 py-2 border border-cyan-500 text-cyan-400 rounded hover:bg-cyan-500/20 transition">Login</button>
+            </div>
+            <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">☰</button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-[#0a0a1a] border-t border-purple-900/50 px-4 py-4">
+            <a href="#venues" class="block py-2 hover:text-cyan-400">Explore Venues</a>
+            <a href="#submit" class="block py-2 hover:text-cyan-400">Spot a Gem</a>
+            <a href="#feed" class="block py-2 hover:text-cyan-400">Social Feed</a>
+            <button onclick="openModal('loginModal')" class="mt-2 w-full py-2 border border-cyan-500 text-cyan-400 rounded">Login</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Parallax -->
+    <section class="parallax-hero min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div class="rain-overlay absolute inset-0"></div>
+        <div class="relative z-10 text-center px-4 py-20">
+            <h1 class="font-display text-4xl md:text-7xl font-black mb-4">
+                <span class="neon-pink text-pink-500">VAN</span><span class="neon-blue text-cyan-400">CITY</span><span class="text-white">NIGHTS</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-2 italic">"Survive YVR Nights Without Regrets"</p>
+            <p class="text-gray-400 mb-8 max-w-lg mx-auto">Your cynical guide to Vancouver's Lower Mainland bars, clubs & casinos. Community-powered, moderator-approved, regret-optional.</p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto bg-[#0a0a1a]/80 rounded-lg p-2 flex flex-col md:flex-row gap-2 neon-border">
+                <input type="text" id="searchInput" placeholder="Search 'dive bars', 'Gastown', 'casino'..." 
+                    class="flex-1 bg-transparent px-4 py-3 outline-none text-white placeholder-gray-500">
+                <select id="categoryFilter" class="bg-[#1a1a2e] px-4 py-3 rounded text-gray-300 outline-none">
+                    <option value="all">All Vibes</option>
+                    <option value="bar">Bars & Pubs</option>
+                    <option value="club">Clubs</option>
+                    <option value="casino">Casinos</option>
+                    <option value="lounge">Lounges</option>
+                </select>
+                <button onclick="filterVenues()" class="bg-gradient-to-r from-pink-600 to-purple-600 px-6 py-3 rounded font-bold hover:from-pink-500 hover:to-purple-500 transition">
+                    🔍 Hunt
+                </button>
+            </div>
+            
+            <div class="mt-8 flex flex-wrap justify-center gap-4 text-sm">
+                <span class="px-3 py-1 bg-purple-900/50 rounded-full cursor-pointer hover:bg-purple-800/50" onclick="quickFilter('Gastown')">🍸 Gastown</span>
+                <span class="px-3 py-1 bg-purple-900/50 rounded-full cursor-pointer hover:bg-purple-800/50" onclick="quickFilter('Granville')">🎉 Granville Strip</span>
+                <span class="px-3 py-1 bg-purple-900/50 rounded-full cursor-pointer hover:bg-purple-800/50" onclick="quickFilter('casino')">🎰 Casinos</span>
+                <span class="px-3 py-1 bg-purple-900/50 rounded-full cursor-pointer hover:bg-purple-800/50" onclick="quickFilter('dive')">🍺 Dive Bars</span>
+            </div>
+        </div>
+        
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <span class="text-cyan-400 text-3xl">↓</span>
+        </div>
+    </section>
+
+    <!-- Featured Venues (Premium Listings) -->
+    <section class="py-16 px-4 bg-gradient-to-b from-[#0a0a1a] to-[#0f0f2a]">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="text-2xl">⭐</span>
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-pink-400">Featured Spots</h2>
+                <span class="text-xs bg-pink-600 px-2 py-1 rounded featured-badge">PREMIUM</span>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Featured Card 1 -->
+                <div class="venue-card bg-gradient-to-br from-purple-900/40 to-pink-900/40 rounded-xl overflow-hidden neon-border cursor-pointer" onclick="openVenueDetails(0)">
+                    <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=600')">
+                        <span class="absolute top-3 right-3 bg-pink-600 text-xs px-2 py-1 rounded-full featured-badge">⭐ FEATURED</span>
+                        <span class="absolute top-3 left-3 bg-black/70 text-xs px-2 py-1 rounded">🍸 Bar</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-white mb-1">The Diamond</h3>
+                        <p class="text-gray-400 text-sm mb-2">📍 6 Powell St, Gastown</p>
+                        <div class="flex items-center gap-1 mb-3">
+                            <span class="star-filled">★★★★★</span>
+                            <span class="text-gray-500 text-sm">(127 reviews)</span>
+                        </div>
+                        <p class="text-gray-300 text-sm">Speakeasy vibes meets cocktail wizardry. Worth the pretentious door policy.</p>
+                        <p class="text-cyan-400 text-xs mt-3">📸 Spotted by @CocktailConnie</p>
+                    </div>
+                </div>
+
+                <!-- Featured Card 2 -->
+                <div class="venue-card bg-gradient-to-br from-purple-900/40 to-pink-900/40 rounded-xl overflow-hidden neon-border cursor-pointer" onclick="openVenueDetails(1)">
+                    <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=600')">
+                        <span class="absolute top-3 right-3 bg-pink-600 text-xs px-2 py-1 rounded-full featured-badge">⭐ FEATURED</span>
+                        <span class="absolute top-3 left-3 bg-black/70 text-xs px-2 py-1 rounded">🎉 Club</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-white mb-1">Celebrities Nightclub</h3>
+                        <p class="text-gray-400 text-sm mb-2">📍 1022 Davie St, Downtown</p>
+                        <div class="flex items-center gap-1 mb-3">
+                            <span class="star-filled">★★★★</span><span class="star-empty">★</span>
+                            <span class="text-gray-500 text-sm">(243 reviews)</span>
+                        </div>
+                        <p class="text-gray-300 text-sm">Legendary LGBTQ+ club. Expect drag queens, bangers, and zero judgment.</p>
+                        <p class="text-cyan-400 text-xs mt-3">📸 Spotted by @DanceFloorDave</p>
+                    </div>
+                </div>
+
+                <!-- Featured Card 3 -->
+                <div class="venue-card bg-gradient-to-br from-purple-900/40 to-pink-900/40 rounded-xl overflow-hidden neon-border cursor-pointer" onclick="openVenueDetails(2)">
+                    <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1596838132731-3301c3fd4317?w=600')">
+                        <span class="absolute top-3 right-3 bg-pink-600 text-xs px-2 py-1 rounded-full featured-badge">⭐ FEATURED</span>
+                        <span class="absolute top-3 left-3 bg-black/70 text-xs px-2 py-1 rounded">🎰 Casino</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-white mb-1">River Rock Casino</h3>
+                        <p class="text-gray-400 text-sm mb-2">📍 8811 River Rd, Richmond</p>
+                        <div class="flex items-center gap-1 mb-3">
+                            <span class="star-filled">★★★★</span><span class="star-empty">★</span>
+                            <span class="text-gray-500 text-sm">(189 reviews)</span>
+                        </div>
+                        <p class="text-gray-300 text-sm">Lose your money in style. Great buffet to cry into afterwards.</p>
+                        <p class="text-cyan-400 text-xs mt-3">📸 Spotted by @HighRollerHank</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Directory Listings -->
+    <section id="venues" class="py-16 px-4 bg-[#0f0f2a]">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-cyan-400">🌃 All Haunts</h2>
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="sortVenues('rating')" class="px-4 py-2 bg-[#1a1a2e] rounded text-sm hover:bg-purple-900/50 transition">Top Rated</button>
+                    <button onclick="sortVenues('new')" class="px-4 py-2 bg-[#1a1a2e] rounded text-sm hover:bg-purple-900/50 transition">Newest</button>
+                    <button onclick="sortVenues('reviews')" class="px-4 py-2 bg-[#1a1a2e] rounded text-sm hover:bg-purple-900/50 transition">Most Reviewed</button>
+                </div>
+            </div>
+            
+            <div id="venueGrid" class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Venue cards will be dynamically inserted here -->
+            </div>
+            
+            <div class="text-center mt-10">
+                <button onclick="loadMoreVenues()" class="px-8 py-3 border border-cyan-500 text-cyan-400 rounded-lg hover:bg-cyan-500/20 transition font-bold">
+                    Load More Dives →
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Submit a Venue Section -->
+    <section id="submit" class="py-16 px-4 bg-gradient-to-b from-[#0f0f2a] to-[#0a0a1a]">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-10">
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-pink-400 mb-3">🔥 Spot a Hidden Gem?</h2>
+                <p class="text-gray-400">Know a bar so good (or bad) it deserves immortalizing? Submit it. We'll clean up your drunk ramblings and give you credit.</p>
+            </div>
+            
+            <form id="submitForm" class="bg-[#1a1a2e] rounded-xl p-6 md:p-8 neon-border-blue">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-cyan-400 text-sm mb-2">Venue Name *</label>
+                        <input type="text" required class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500 transition" placeholder="The Greasy Spoon Pub">
+                    </div>
+                    <div>
+                        <label class="block text-cyan-400 text-sm mb-2">Category *</label>
+                        <select required class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500">
+                            <option value="">Select type...</option>
+                            <option value="bar">Bar / Pub</option>
+                            <option value="club">Nightclub</option>
+                            <option value="casino">Casino</option>
+                            <option value="lounge">Lounge / Speakeasy</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-cyan-400 text-sm mb-2">Address *</label>
+                        <input type="text" required class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500 transition" placeholder="123 Granville St, Vancouver">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-cyan-400 text-sm mb-2">Why It's Ace (or a Worthy Dive) *</label>
+                        <textarea required rows="4" class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500 transition resize-none" placeholder="Be brutally honest. We appreciate the cynicism."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-cyan-400 text-sm mb-2">Upload Photos/Videos</label>
+                        <div class="border-2 border-dashed border-gray-700 rounded-lg p-6 text-center hover:border-cyan-500 transition cursor-pointer">
+                            <input type="file" multiple accept="image/*,video/*" class="hidden" id="mediaUpload">
+                            <label for="mediaUpload" class="cursor-pointer">
+                                <span class="text-3xl">📷</span>
+                                <p class="text-gray-400 text-sm mt-2">Drop files or click to upload</p>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-cyan-400 text-sm mb-2">Your Handle (for credit)</label>
+                        <input type="text" class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500 transition" placeholder="@YourUsername">
+                        <p class="text-gray-500 text-xs mt-2">You'll appear as "Spotted by @YourUsername"</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex items-start gap-3">
+                    <input type="checkbox" required id="agreeTerms" class="mt-1">
+                    <label for="agreeTerms" class="text-gray-400 text-sm">I confirm this venue exists (probably) and I'm not submitting my ex's apartment as a "club"</label>
+                </div>
+                
+                <button type="submit" class="mt-6 w-full bg-gradient-to-r from-pink-600 to-purple-600 py-4 rounded-lg font-bold text-lg hover:from-pink-500 hover:to-purple-500 transition">
+                    🚀 Submit for Review
+                </button>
+                <p class="text-gray-500 text-xs text-center mt-3">Our grumpy moderators will review within 24-48 hours</p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Social Feed (Instagram Embeds Alternative) -->
+    <section id="feed" class="py-16 px-4 bg-[#0a0a1a]">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="text-2xl">📱</span>
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-purple-400">Live From The Scene</h2>
+                <span class="text-gray-500 text-sm">#VanCityNights</span>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Simulated Instagram-style feed -->
+                <div class="aspect-square bg-cover bg-center rounded-lg relative group cursor-pointer overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=400')">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 234</span>
+                    </div>
+                </div>
+                <div class="aspect-square bg-cover bg-center rounded-lg relative group cursor-pointer overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1516997121675-4c2d1684aa3e?w=400')">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 189</span>
+                    </div>
+                </div>
+                <div class="aspect-square bg-cover bg-center rounded-lg relative group cursor-pointer overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=400')">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 412</span>
+                    </div>
+                </div>
+                <div class="aspect-square bg-cover bg-center rounded-lg relative group cursor-pointer overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1587574293340-e0011c4e8ecf?w=400')">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 156</span>
+                    </div>
+                </div>
+                <div class="aspect-square bg-cover bg-center rounded-lg relative group cursor-pointer overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1571204829887-3b8d69e4094d?w=400')">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 298</span>
+                    </div>
+                </div>
+                <div class="aspect-square bg-cover bg-center rounded-lg relative group cursor-pointer overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1567696911980-2e5f0e713e7f?w=400')">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 445</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                <a href="https://instagram.com" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg font-bold hover:from-purple-500 hover:to-pink-500 transition">
+                    <span>📸</span> Follow @VanCityNights on Instagram
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="py-16 px-4 bg-[#0f0f2a]">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-cyan-400 mb-8 text-center">💬 Fresh Takes from the Floor</h2>
+            
+            <div class="space-y-6">
+                <div class="bg-[#1a1a2e] rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center text-xl">🍺</div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <span class="font-bold text-white">@PintLoverPete</span>
+                                <span class="star-filled text-sm">★★★★★</span>
+                                <span class="text-gray-500 text-sm">• The Cambie</span>
+                            </div>
+                            <p class="text-gray-300 mt-2">"Sticky floors, cheaper beer than my therapy sessions, and everyone's friendly after their third pint. Peak Vancouver dive experience."</p>
+                            <p class="text-gray-500 text-xs mt-2">2 hours ago • 👍 23</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-[#1a1a2e] rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-full flex items-center justify-center text-xl">🍸</div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <span class="font-bold text-white">@MidnightMartini</span>
+                                <span class="star-filled text-sm">★★★★</span><span class="star-empty text-sm">★</span>
+                                <span class="text-gray-500 text-sm">• Prohibition</span>
+                            </div>
+                            <p class="text-gray-300 mt-2">"Found the secret entrance after 20 minutes of looking like an idiot. Cocktails were worth the embarrassment. Barely."</p>
+                            <p class="text-gray-500 text-xs mt-2">5 hours ago • 👍 45</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-[#1a1a2e] rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-full flex items-center justify-center text-xl">🎰</div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <span class="font-bold text-white">@LuckyLoserLarry</span>
+                                <span class="star-filled text-sm">★★★</span><span class="star-empty text-sm">★★</span>
+                                <span class="text-gray-500 text-sm">• Parq Casino</span>
+                            </div>
+                            <p class="text-gray-300 mt-2">"Lost $200 but the free parking validated my life choices. At least the washrooms are nice for crying in."</p>
+                            <p class="text-gray-500 text-xs mt-2">Yesterday • 👍 89</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 bg-[#050510] border-t border-purple-900/30">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="font-display text-xl font-bold mb-4">
+                        <span class="text-purple-400">Van</span><span class="text-cyan-400">City</span><span class="text-pink-500">Nights</span>
+                    </h3>
+                    <p class="text-gray-400 text-sm">Your cynical companion to Vancouver's after-dark scene. User-powered, community-approved.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Explore</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-cyan-400">Bars & Pubs</a></li>
+                        <li><a href="#" class="hover:text-cyan-400">Nightclubs</a></li>
+                        <li><a href="#" class="hover:text-cyan-400">Casinos</a></li>
+                        <li><a href="#" class="hover:text-cyan-400">Lounges</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">For Venues</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-pink-400">Get Featured ⭐</a></li>
+                        <li><a href="#" class="hover:text-pink-400">Claim Your Listing</a></li>
+                        <li><a href="#" class="hover:text-pink-400">Advertise With Us</a></li>
+                        <li><a href="#" class="hover:text-pink-400">Event Spotlight</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Community</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-cyan-400">Submit a Venue</a></li>
+                        <li><a href="#" class="hover:text-cyan-400">Write a Review</a></li>
+                        <li><a href="#" class="hover:text-cyan-400">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-cyan-400">Moderation Guidelines</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-gray-500 text-sm">© 2024 VanCityNights. Drink responsibly. Or don't—we're not your mom.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-400 hover:text-pink-400 text-xl">📸</a>
+                    <a href="#" class="text-gray-400 hover:text-cyan-400 text-xl">🐦</a>
+                    <a href="#" class="text-gray-400 hover:text-purple-400 text-xl">📘</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        <div class="bg-[#1a1a2e] rounded-xl p-8 max-w-md w-full neon-border relative">
+            <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+            <h3 class="font-display text-2xl font-bold text-center mb-6">
+                <span class="text-pink-400">Join</span> <span class="text-cyan-400">the Night</span>
+            </h3>
+            <form class="space-y-4">
+                <input type="email" placeholder="Email" class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500">
+                <input type="password" placeholder="Password" class="w-full bg-[#0a0a1a] border border-gray-700 rounded px-4 py-3 outline-none focus:border-cyan-500">
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 py-3 rounded font-bold hover:from-pink-500 hover:to-purple-500">Login</button>
+            </form>
+            <div class="text-center mt-4">
+                <p class="text-gray-400 text-sm">No account? <a href="#" class="text-cyan-400 hover:underline">Sign up free</a></p>
+            </div>
+            <div class="mt-6 pt-6 border-t border-gray-700">
+                <button class="w-full bg-white text-gray-800 py-3 rounded font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition mb-2">
+                    <span>G</span> Continue with Google
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Venue Details Modal -->
+    <div id="venueModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 overflow-y-auto">
+        <div class="bg-[#1a1a2e] rounded-xl max-w-2xl w-full neon-border relative my-8">
+            <button onclick="closeModal('venueModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl z-10">&times;</button>
+            <div id="venueModalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Venue Data
+        const venues = [
+            { id: 1, name: "The Cambie", category: "bar", address: "300 Cambie St, Gastown", rating: 4, reviews: 89, description: "Legendary dive bar. Cheap beer, cheaper decisions. The sticky floor is a feature, not a bug.", spottedBy: "@DiveBarDiana", image: "https://images.unsplash.com/photo-1543007630-9710e4a00a20?w=600", area: "Gastown" },
+            { id: 2, name: "Guilt & Company", category: "lounge", address: "1 Alexander St, Gastown", rating: 5, reviews: 156, description: "Underground speakeasy with live jazz. Pretend you're in a 1920s movie while overpaying for whiskey.", spottedBy: "@JazzHandsJenny", image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=600", area: "Gastown" },
+            { id: 3, name: "Venue Nightclub", category: "club", address: "881 Granville St", rating: 3, reviews: 234, description: "Massive EDM playground. Your ears will ring for days. Worth it? Debatable.", spottedBy: "@BassDropBen", image: "https://images.unsplash.com/photo-1571204829887-3b8d69e4094d?w=600", area: "Granville" },
+            { id: 4, name: "Parq Casino", category: "casino", address: "39 Smithe St, Downtown", rating: 4, reviews: 198, description: "Fancy casino vibes. Multiple restaurants to drown your losses in. At least the decor is nice.", spottedBy: "@AllInAndy", image: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=600", area: "Downtown" },
+            { id: 5, name: "The Roxy", category: "club", address: "932 Granville St", rating: 4, reviews: 312, description: "Live bands, dance floor chaos, and memories you'll pretend to forget. A Vancouver institution.", spottedBy: "@RockNRollRita", image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=600", area: "Granville" },
+            { id: 6, name: "Reflections", category: "club", address: "5865 Marine Dr, Burnaby", rating: 3, reviews: 145, description: "Suburban club experience. Less pretentious than downtown, equally sweaty.", spottedBy: "@BurnabyBoogie", image: "https://images.unsplash.com/photo-1574391884720-bbc3740c59d1?w=600", area: "Burnaby" },
+            { id: 7, name: "Alibi Room", category: "bar", address: "157 Alexander St, Gastown", rating: 5, reviews: 203, description: "Craft beer heaven. 50+ taps of pretentiousness. But honestly? They've earned it.", spottedBy: "@HopHead Harold", image: "https://images.unsplash.com/photo-1575037614876-c38a4c44d416?w=600", area: "Gastown" },
+            { id: 8, name: "Hastings Casino", category: "casino", address: "2080 E Hastings St", rating: 3, reviews: 87, description: "No-frills gambling. Keeps it real. The regulars have stories you don't want to hear.", spottedBy: "@LocalLarry", image: "https://images.unsplash.com/photo-1601985705806-5b9a71f6004f?w=600", area: "East Van" }
+        ];
+
+        // Render venue cards
+        function renderVenues(venueList) {
+            const grid = document.getElementById('venueGrid');
+            grid.innerHTML = venueList.map((venue, index) => `
+                <div class="venue-card bg-[#1a1a2e] rounded-xl overflow-hidden cursor-pointer hover:ring-2 hover:ring-cyan-500/50" onclick="openVenueDetails(${venue.id})">
+                    <div class="h-40 bg-cover bg-center relative" style="background-image: url('${venue.image}')">
+                        <span class="absolute top-3 left-3 bg-black/70 text-xs px-2 py-1 rounded capitalize">${getCategoryIcon(venue.category)} ${venue.category}</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-white mb-1">${venue.name}</h3>
+                        <p class="text-gray-400 text-sm mb-2">📍 ${venue.address}</p>
+                        <div class="flex items-center gap-1 mb-2">
+                            <span class="star-filled">${'★'.repeat(venue.rating)}</span><span class="star-empty">${'★'.repeat(5-venue.rating)}</span>
+                            <span class="text-gray-500 text-xs">(${venue.reviews})</span>
+                        </div>
+                        <p class="text-gray-300 text-sm line-clamp-2">${venue.description}</p>
+                        <p class="text-cyan-400 text-xs mt-2">📸 ${venue.spottedBy}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryIcon(cat) {
+            const icons = { bar: '🍺', club: '🎉', casino: '🎰', lounge: '🍸' };
+            return icons[cat] || '📍';
+        }
+
+        // Filter venues
+        function filterVenues() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            
+            let filtered = venues.filter(v => {
+                const matchSearch = v.name.toLowerCase().includes(search) || 
+                                   v.description.toLowerCase().includes(search) ||
+                                   v.area.toLowerCase().includes(search);
+                const matchCategory = category === 'all' || v.category === category;
+                return matchSearch && matchCategory;
+            });
+            
+            renderVenues(filtered);
+        }
+
+        function quickFilter(term) {
+            document.getElementById('searchInput').value = term;
+            filterVenues();
+            document.getElementById('venues').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function sortVenues(by) {
+            let sorted = [...venues];
+            if (by === 'rating') sorted.sort((a, b) => b.rating - a.rating);
+            if (by === 'reviews') sorted.sort((a, b) => b.reviews - a.reviews);
+            if (by === 'new') sorted.reverse();
+            renderVenues(sorted);
+        }
+
+        // Venue details modal
+        function openVenueDetails(id) {
+            const venue = venues.find(v => v.id === id) || venues[id];
+            if (!venue) return;
+            
+            document.getElementById('venueModalContent').innerHTML = `
+                <div class="h-56 bg-cover bg-center" style="background-image: url('${venue.image}')"></div>
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">${venue.name}</h3>
+                            <p class="text-gray-400">📍 ${venue.address}</p>
+                        </div>
+                        <span class="bg-purple-600 text-xs px-3 py-1 rounded-full capitalize">${getCategoryIcon(venue.category)} ${venue.category}</span>
+                    </div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="star-filled text-lg">${'★'.repeat(venue.rating)}</span><span class="star-empty text-lg">${'★'.repeat(5-venue.rating)}</span>
+                        <span class="text-gray-400">(${venue.reviews} reviews)</span>
+                    </div>
+                    <p class="text-gray-300 mb-4">${venue.description}</p>
+                    <p class="text-cyan-400 text-sm mb-6">📸 Spotted by ${venue.spottedBy}</p>
+                    
+                    <div class="flex gap-3">
+                        <button class="flex-1 bg-gradient-to-r from-pink-600 to-purple-600 py-3 rounded font-bold hover:from-pink-500 hover:to-purple-500">Write a Review</button>
+                        <button class="px-6 py-3 border border-cyan-500 text-cyan-400 rounded hover:bg-cyan-500/20">📍 Directions</button>
+                    </div>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-700">
+                        <h4 class="font-bold text-white mb-3">Recent Reviews</h4>
+                        <div class="space-y-3">
+                            <div class="bg-[#0a0a1a] rounded p-3">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-bold text-sm">@NightOwlNick</span>
+                                    <span class="star-filled text-xs">★★★★</span>
+                                </div>
+                                <p class="text-gray-400 text-sm">Solid spot, bartender actually remembered my order. That's rare in this city.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal('venueModal');
+        }
+
+        // Modal controls
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        // Form submission
+        document.getElementById('submitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('🎉 Thanks for the tip! Our grumpy moderators will review your submission and add it if it doesn\'t suck.');
+            this.reset();
+        });
+
+        // Load more (simulated)
+        function loadMoreVenues() {
+            alert('You\'ve reached the bottom of our barrel. Submit more venues to expand the collection!');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderVenues(venues);
+            
+            // Search on enter
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') filterVenues();
+            });
+        });
+
+        // Close modals on escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal('loginModal');
+                closeModal('venueModal');
+            }
+        });
+    </script>
+</body>
+</html>
